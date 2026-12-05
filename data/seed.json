@@ -1,0 +1,264 @@
+{
+  "secties": [
+    {
+      "id": "s1",
+      "naam": "Dagelijks werk",
+      "volgorde": 1
+    },
+    {
+      "id": "s2",
+      "naam": "Financieel",
+      "volgorde": 2
+    },
+    {
+      "id": "s3",
+      "naam": "Leerportalen",
+      "volgorde": 3
+    },
+    {
+      "id": "s4",
+      "naam": "Marketing",
+      "volgorde": 4
+    },
+    {
+      "id": "s5",
+      "naam": "Certificaten",
+      "volgorde": 5
+    },
+    {
+      "id": "s6",
+      "naam": "Opslag",
+      "volgorde": 6
+    }
+  ],
+  "apps": [
+    {
+      "id": "a1",
+      "naam": "Outlook mail",
+      "sectieId": "s1",
+      "link": "https://outlook.office.com/mail/",
+      "uitleg": "Mailboxen planning@ en admin@.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 1
+    },
+    {
+      "id": "a2",
+      "naam": "Outlook agenda",
+      "sectieId": "s1",
+      "link": "https://outlook.office.com/calendar/",
+      "uitleg": "Agenda met trainingen. Agenda-items worden automatisch aangemaakt.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 2
+    },
+    {
+      "id": "a3",
+      "naam": "Airtable",
+      "sectieId": "s1",
+      "link": "https://airtable.com/appoglmmGMc7BYNjK",
+      "uitleg": "Trainingen, startmomenten, aanmeldingen en facturatiestatus.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 3
+    },
+    {
+      "id": "a4",
+      "naam": "Trainingsplanner",
+      "sectieId": "s1",
+      "link": "https://tafelgasten-trainingsplanner-production-a84e.up.railway.app/admin",
+      "uitleg": "Dagen openzetten voor trainers en hun boekingen doorzetten.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": {
+        "id": "tg-icoon.png",
+        "url": "/tg-icoon.png",
+        "filename": "tg-icoon.png"
+      },
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 4
+    },
+    {
+      "id": "a5",
+      "naam": "Exact Online",
+      "sectieId": "s2",
+      "link": "https://start.exactonline.nl",
+      "uitleg": "Facturen staan klaar als ze in Airtable op Openstaand staan. Nakijken, versturen en in Airtable op Gefactureerd zetten.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer"
+      ],
+      "volgorde": 1
+    },
+    {
+      "id": "a6",
+      "naam": "Learningville",
+      "sectieId": "s3",
+      "link": "",
+      "uitleg": "Leerportaal. Cursusinformatie en startdata worden automatisch bijgewerkt via de koppeling.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 1
+    },
+    {
+      "id": "a7",
+      "naam": "Edubookers",
+      "sectieId": "s3",
+      "link": "",
+      "uitleg": "Leerportaal. Cursusinformatie en startdata worden automatisch bijgewerkt via de koppeling.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 2
+    },
+    {
+      "id": "a8",
+      "naam": "Springest",
+      "sectieId": "s3",
+      "link": "https://www.springest.nl",
+      "uitleg": "Leerportaal. Cursusinformatie en startdata worden automatisch bijgewerkt via de koppeling.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 3
+    },
+    {
+      "id": "a9",
+      "naam": "Archipel",
+      "sectieId": "s3",
+      "link": "https://archipel.academy",
+      "uitleg": "Leerportaal. Cursusinformatie en startdata worden automatisch bijgewerkt via de koppeling.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 4
+    },
+    {
+      "id": "a10",
+      "naam": "StudyTube",
+      "sectieId": "s3",
+      "link": "https://www.studytube.nl",
+      "uitleg": "Leerportaal. Cursusinformatie en startdata worden automatisch bijgewerkt via de koppeling.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 5
+    },
+    {
+      "id": "a11",
+      "naam": "Opleiding.nl",
+      "sectieId": "s3",
+      "link": "https://www.opleiding.nl",
+      "uitleg": "Leerportaal. Cursusinformatie en startdata worden automatisch bijgewerkt via de koppeling.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 6
+    },
+    {
+      "id": "a12",
+      "naam": "Mailblue",
+      "sectieId": "s4",
+      "link": "https://mbtafelgaste.activehosted.com",
+      "uitleg": "Nieuwsbrieven en campagnes.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 1
+    },
+    {
+      "id": "a13",
+      "naam": "Canva",
+      "sectieId": "s4",
+      "link": "https://www.canva.com",
+      "uitleg": "Ontwerpen voor social, flyers en banners.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 2
+    },
+    {
+      "id": "a14",
+      "naam": "Certifier",
+      "sectieId": "s5",
+      "link": "https://certifier.io",
+      "uitleg": "Certificaten voor deelnemers.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 1
+    },
+    {
+      "id": "a15",
+      "naam": "Microsoft cloud",
+      "sectieId": "s6",
+      "link": "https://www.microsoft365.com",
+      "uitleg": "OneDrive en SharePoint: documenten en back-ups.",
+      "loomTekst": "",
+      "screenshots": [],
+      "logo": null,
+      "zichtbaar": [
+        "Beheer",
+        "Medewerker"
+      ],
+      "volgorde": 1
+    }
+  ]
+}

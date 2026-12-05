@@ -1,0 +1,9 @@
+{
+  "name": "tafelgasten-startportaal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Startportaal voor Tafelgasten",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

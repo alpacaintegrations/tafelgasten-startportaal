@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelgasten Startportaal</title>
+<link rel="icon" href="/tg-icoon.png">
+<style>
+:root{--blauw:#21386e;--roze:#e51156;--tekst:#2b2f36;--zacht:#5d6470;--lijn:#e4e7ee;--bg:#f4f6fa;--rood:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--tekst);background:var(--bg)}
+a{color:var(--blauw)}
+button{font-family:inherit}
+.streep{height:4px;background:var(--roze)}
+header{background:#fff;border-bottom:1px solid var(--lijn)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.kop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.merk{display:flex;align-items:center;gap:14px}
+.merk img{height:34px;display:block}
+.merk span{font-weight:bold;color:var(--blauw);padding-left:14px;border-left:1px solid var(--lijn)}
+.kop nav{display:flex;gap:18px;font-size:14px}
+.kop nav a{text-decoration:none}
+.kop nav a:hover{text-decoration:underline}
+.rechts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wissel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--zacht)}
+.wissel div{display:flex;background:#eef1f6;border-radius:10px;padding:4px;gap:4px}
+.wissel button{min-height:34px;padding:0 12px;border:none;border-radius:8px;background:transparent;color:var(--zacht);cursor:pointer;font-size:13px}
+.wissel button.aan{background:#fff;color:var(--blauw);font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.knop{min-height:42px;padding:0 18px;border:none;border-radius:10px;background:var(--blauw);color:#fff;font-size:14px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.knop:hover{filter:brightness(1.15)}
+.knop.licht{background:#fff;color:var(--tekst);border:1px solid var(--lijn);font-weight:normal}
+.knop.licht:hover{background:#f2f4f8;filter:none}
+.knop.gevaar{background:var(--rood)}
+.knop:disabled{opacity:.6;cursor:default}
+.plus{position:relative}
+main{padding:32px 0 64px;display:flex;flex-direction:column;gap:36px}
+.sectie-kop{display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative}
+.sectie-kop h2{margin:0;font-size:19px;color:var(--blauw)}
+.sectie-kop small{font-size:13px;color:var(--zacht)}
+.sectie-kop .puntjes{margin-left:auto}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tegel{position:relative;background:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(33,56,110,.06),0 6px 18px rgba(33,56,110,.09);transition:box-shadow .15s,transform .15s}
+.tegel:hover{box-shadow:0 2px 4px rgba(33,56,110,.08),0 12px 28px rgba(33,56,110,.15);transform:translateY(-1px)}
+.tegel-kop{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;flex:none;border-radius:12px;background:#fff;border:1px solid var(--lijn);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo img{width:30px;height:30px;object-fit:contain}
+.logo b{color:var(--blauw);font-size:19px}
+.tegel-naam{flex:1;min-width:0}
+.tegel-naam strong{display:block;font-size:16px}
+.tegel-naam small{font-size:12px;color:var(--zacht)}
+.tegel p{margin:0;font-size:14px;line-height:1.45;color:var(--zacht)}
+.tegel-voet{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ontbreekt{display:inline-flex;align-items:center;min-height:42px;padding:0 12px;background:#fff4e5;color:#8a4b00;border-radius:10px;font-size:13px;font-weight:bold}
+.puntjes{width:42px;height:42px;flex:none;border:none;background:transparent;border-radius:10px;cursor:pointer;color:var(--zacht);display:flex;align-items:center;justify-content:center}
+.puntjes:hover{background:#f0f2f6}
+.menu{position:absolute;z-index:30;background:#fff;border:1px solid var(--lijn);border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.18);padding:6px;min-width:190px;display:flex;flex-direction:column}
+.menu button{min-height:42px;text-align:left;padding:0 12px;border:none;background:#fff;border-radius:8px;font-size:14px;cursor:pointer;color:var(--tekst)}
+.menu button:hover{background:#f2f4f8}
+.menu button.rood{color:var(--rood)}
+.leeg{background:#fff;border:1.5px dashed var(--lijn);border-radius:14px;padding:20px;color:var(--zacht);font-size:14px}
+.laag{position:fixed;inset:0;z-index:50;background:rgba(15,22,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;overflow-y:auto}
+.venster{width:100%;max-width:580px;background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.venster h2{margin:0;font-size:21px;color:var(--blauw)}
+.venster-kop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sluit{width:42px;height:42px;border:none;background:#f0f2f6;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tekst)}
+label.veld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:bold}
+label.veld small{font-weight:normal;color:var(--zacht)}
+input[type=text],input[type=url],select,textarea{font:inherit;font-size:14px;min-height:42px;padding:9px 12px;border:1px solid #cfd5e0;border-radius:8px;background:#fff;width:100%}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blauw);outline-offset:1px}
+.vinkjes{display:flex;gap:18px;font-size:14px}
+.vinkjes label{display:flex;align-items:center;gap:8px}
+.vinkjes input{width:18px;height:18px}
+.knoppen{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.blok{display:flex;flex-direction:column;gap:8px}
+.blok > span{font-size:13px;font-weight:bold}
+.duimen{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.duim{position:relative;height:90px;border-radius:10px;overflow:hidden;background:#f0f2f6;border:1px solid var(--lijn)}
+.duim img{width:100%;height:100%;object-fit:cover;display:block}
+.duim button{position:absolute;top:4px;right:4px;width:30px;height:30px;border:none;border-radius:8px;background:rgba(255,255,255,.92);cursor:pointer;color:var(--rood);font-weight:bold}
+.upload{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1.5px dashed #b8c2d3;border-radius:10px;cursor:pointer;font-size:14px;color:var(--blauw);background:#fafbfd}
+.upload input{display:none}
+.logo-rij{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--zacht)}
+.video{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--lijn);border-radius:10px;text-decoration:none;font-size:14px}
+.video:hover{background:#f6f8fb}
+.video span{display:flex;flex-direction:column;gap:2px;padding:8px 0}
+.video small{color:var(--zacht);font-size:13px}
+.vrij{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 42px;gap:8px;align-items:center}
+.vrij button{width:42px;height:42px;border:1px solid var(--lijn);background:#fff;border-radius:8px;cursor:pointer;color:var(--rood);font-size:18px}
+.vkop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 42px;gap:8px;font-size:12px;color:var(--zacht)}
+@media (max-width:640px){.vrij{grid-template-columns:1fr 42px}.vrij input{grid-column:1}.vrij button{grid-column:2;grid-row:1}.vkop{display:none}}
+.grootbeeld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grootbeeld a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--lijn)}
+.grootbeeld img{width:100%;display:block}
+.melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tekst);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:80;max-width:90vw}
+.melding.fout{background:var(--rood)}
+.modus{font-size:12px;color:var(--zacht);text-align:center;padding-bottom:8px}
+footer{background:#fff;border-top:1px solid var(--lijn)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:18px 24px;font-size:13px;color:var(--zacht)}
+footer nav{display:flex;gap:18px}
+footer nav a{text-decoration:none}
+.verborgen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="streep"></div>
+<header>
+  <div class="wrap kop">
+    <div class="merk">
+      <a href="https://tafelgasten.com/" target="_blank" rel="noopener"><img src="/logo.png" alt="Tafelgasten"></a>
+      <span>Startportaal</span>
+    </div>
+    <nav aria-label="Tafelgasten online">
+      <a href="https://tafelgasten.com/" target="_blank" rel="noopener"><b>tafelgasten.com</b></a>
+      <a href="https://www.linkedin.com/company/tafelgasten-com/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/tafelgasten/" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <div class="rechts">
+      <div class="wissel" title="Tijdelijk: later bepaalt de Microsoft-login wie beheerder is">
+        Bekijk als
+        <div><button data-rol="beheer">Beheer</button><button data-rol="medewerker">Medewerker</button></div>
+      </div>
+      <div class="plus" id="plusplek"></div>
+    </div>
+  </div>
+</header>
+<h1 class="verborgen">Tafelgasten Startportaal</h1>
+<div class="wrap"><main id="inhoud"><div class="leeg">Laden...</div></main></div>
+<div class="modus" id="modus"></div>
+<footer>
+  <div class="wrap">
+    <span>Tafelgasten · planning@tafelgasten.com · 038 - 853 9300</span>
+    <nav>
+      <a href="https://tafelgasten.com/" target="_blank" rel="noopener">tafelgasten.com</a>
+      <a href="https://www.linkedin.com/company/tafelgasten-com/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/tafelgasten/" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+  </div>
+</footer>
+<div id="lagen"></div>
+
+<script>
+const PUNTJES = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></svg>';
+const KRUIS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+const PLUS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+const SPEEL = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/><path d="M7.5 6.2l4 2.8-4 2.8z"/></svg>';
+
+let data = { secties: [], apps: [] };
+let rol = localStorage.getItem('tg-rol') || 'beheer';
+const isBeheer = () => rol === 'beheer';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const host = (link) => { try { return new URL(link).hostname; } catch { return ''; } };
+const $ = (sel, el = document) => el.querySelector(sel);
+
+function melding(tekst, isFout) {
+  const m = document.createElement('div');
+  m.className = 'melding' + (isFout ? ' fout' : '');
+  m.textContent = tekst;
+  document.body.appendChild(m);
+  setTimeout(() => m.remove(), isFout ? 5000 : 2500);
+}
+
+async function api(methode, url, body) {
+  const res = await fetch(url, { method: methode, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.fout || 'Er ging iets mis');
+  return json;
+}
+
+async function laad() {
+  try {
+    data = await api('GET', '/api/data');
+    $('#modus').textContent = data.modus === 'airtable' ? 'Gegevens uit Airtable' : 'Lokale testgegevens (niet gekoppeld aan Airtable)';
+    teken();
+  } catch (e) {
+    $('#inhoud').innerHTML = '<div class="leeg">Kon de gegevens niet laden: ' + esc(e.message) + '</div>';
+  }
+}
+
+// ---------- logo's ----------
+function hoofddomein(h) {
+  const d = h.split('.');
+  return d.length > 2 ? d.slice(-2).join('.') : h;
+}
+function logoBronnen(h) {
+  const g = (x) => ({ src: 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(x) + '&sz=128', min: 32 });
+  const d = (x) => ({ src: 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(x) + '.ico', min: 16 });
+  const lijst = [g(h), d(h)];
+  const r = hoofddomein(h);
+  if (r !== h) lijst.push(g(r), d(r));
+  return lijst;
+}
+function logoHtml(app) {
+  const letter = esc((app.naam || '?').charAt(0).toUpperCase());
+  if (app.logo && app.logo.url) return '<div class="logo"><img src="' + esc(app.logo.url) + '" alt=""></div>';
+  const h = host(app.link);
+  if (!h) return '<div class="logo"><b>' + letter + '</b></div>';
+  return '<div class="logo" data-zoeklogo="' + esc(h) + '"><b>' + letter + '</b></div>';
+}
+const logoCache = {};
+function probeer(bron) {
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => ok(img.naturalWidth >= bron.min);
+    img.onerror = () => ok(false);
+    img.src = bron.src;
+  });
+}
+async function vindLogo(h) {
+  if (!(h in logoCache)) {
+    logoCache[h] = (async () => {
+      for (const bron of logoBronnen(h)) if (await probeer(bron)) return bron.src;
+      return null;
+    })();
+  }
+  return logoCache[h];
+}
+function controleerFavicons(root) {
+  root.querySelectorAll('[data-zoeklogo]').forEach(async (box) => {
+    const src = await vindLogo(box.dataset.zoeklogo);
+    if (src) box.innerHTML = '<img src="' + esc(src) + '" alt="">';
+  });
+}
+
+// ---------- tekenen ----------
+function teken() {
+  document.querySelectorAll('.wissel button').forEach((b) => b.classList.toggle('aan', b.dataset.rol === rol));
+  $('#plusplek').innerHTML = isBeheer() ? '<button class="knop" id="plusknop" aria-haspopup="menu">' + PLUS + 'Toevoegen</button>' : '';
+
+  const secties = [...data.secties].sort((a, b) => (a.volgorde || 0) - (b.volgorde || 0));
+  const zichtbaar = (a) => isBeheer() || (a.zichtbaar || []).includes('Medewerker');
+  let html = '';
+  for (const s of secties) {
+    const apps = data.apps.filter((a) => a.sectieId === s.id && zichtbaar(a)).sort((a, b) => (a.volgorde || 0) - (b.volgorde || 0));
+    if (!isBeheer() && !apps.length) continue;
+    html += '<section><div class="sectie-kop"><h2>' + esc(s.naam) + '</h2><small>' + apps.length + (apps.length === 1 ? ' app' : ' apps') + '</small>';
+    if (isBeheer()) html += '<button class="puntjes" data-sectiemenu="' + s.id + '" aria-label="Opties voor sectie ' + esc(s.naam) + '">' + PUNTJES + '</button>';
+    html += '</div><div class="raster">';
+    if (!apps.length) html += '<div class="leeg">Nog geen apps in deze sectie. Gebruik Toevoegen bovenaan.</div>';
+    for (const a of apps) {
+      const alleenBeheer = isBeheer() && !(a.zichtbaar || []).includes('Medewerker');
+      html += '<div class="tegel"><div class="tegel-kop">' + logoHtml(a) +
+        '<div class="tegel-naam"><strong>' + esc(a.naam) + '</strong>' + (alleenBeheer ? '<small>Alleen zichtbaar voor beheer</small>' : '') + '</div>' +
+        (isBeheer() ? '<button class="puntjes" data-appmenu="' + a.id + '" aria-label="Opties voor ' + esc(a.naam) + '">' + PUNTJES + '</button>' : '') +
+        '</div>' + (a.uitleg ? '<p>' + esc(a.uitleg) + '</p>' : '') +
+        '<div class="tegel-voet">' +
+        (a.link ? '<a class="knop" href="' + esc(a.link) + '" target="_blank" rel="noopener">Openen</a>' : '<span class="ontbreekt">Link ontbreekt</span>') +
+        '<button class="knop licht" data-uitleg="' + a.id + '">Uitleg (' + ((a.loom || []).length) + ')</button>' +
+        '</div></div>';
+    }
+    html += '</div></section>';
+  }
+  const losse = data.apps.filter((a) => !data.secties.some((s) => s.id === a.sectieId));
+  if (isBeheer() && losse.length) html += '<section><div class="sectie-kop"><h2>Zonder sectie</h2></div><div class="leeg">' + losse.map((a) => esc(a.naam)).join(', ') + '. Bewerk deze apps en kies een sectie.</div></section>';
+  if (!html) html = '<div class="leeg">Er staan nog geen apps op het portaal.</div>';
+  $('#inhoud').innerHTML = html;
+  controleerFavicons($('#inhoud'));
+}
+
+// ---------- menu's ----------
+function sluitMenus() { document.querySelectorAll('.menu').forEach((m) => m.remove()); }
+function toonMenu(ankerKnop, items) {
+  sluitMenus();
+  const menu = document.createElement('div');
+  menu.className = 'menu';
+  menu.setAttribute('role', 'menu');
+  items.forEach(([tekst, actie, rood]) => {
+    const b = document.createElement('button');
+    b.textContent = tekst;
+    b.setAttribute('role', 'menuitem');
+    if (rood) b.className = 'rood';
+    b.addEventListener('click', (e) => { e.stopPropagation(); sluitMenus(); actie(); });
+    menu.appendChild(b);
+  });
+  ankerKnop.parentElement.appendChild(menu);
+  menu.style.top = (ankerKnop.offsetTop + ankerKnop.offsetHeight + 4) + 'px';
+  menu.style.right = '0px';
+  menu.querySelector('button').focus();
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,[data-rol]');
+  if (!e.target.closest('.menu')) sluitMenus();
+  if (!t) return;
+  if (t.dataset.rol) { rol = t.dataset.rol; localStorage.setItem('tg-rol', rol); teken(); return; }
+  if (t.id === 'plusknop') { e.stopPropagation(); toonMenu(t, [['Nieuwe app', () => appVenster(null)], ['Nieuwe sectie', () => sectieVenster(null)]]); return; }
+  if (t.dataset.appmenu) {
+    e.stopPropagation();
+    const app = data.apps.find((a) => a.id === t.dataset.appmenu);
+    toonMenu(t, [['Bewerken', () => appVenster(app)], ['Verwijderen', () => bevestig(app.naam + ' verwijderen?', 'De app verdwijnt van het portaal, voor iedereen.', async () => { await api('DELETE', '/api/apps/' + app.id); melding(app.naam + ' verwijderd'); await laad(); }), true]]);
+    return;
+  }
+  if (t.dataset.sectiemenu) {
+    e.stopPropagation();
+    const s = data.secties.find((x) => x.id === t.dataset.sectiemenu);
+    toonMenu(t, [['Naam wijzigen', () => sectieVenster(s)], ['Verwijderen', () => bevestig('Sectie ' + s.naam + ' verwijderen?', 'Dat kan alleen als er geen apps meer in staan.', async () => { await api('DELETE', '/api/secties/' + s.id); melding('Sectie verwijderd'); await laad(); }), true]]);
+    return;
+  }
+  if (t.dataset.uitleg) { uitlegVenster(data.apps.find((a) => a.id === t.dataset.uitleg)); return; }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (document.querySelector('.menu')) return sluitMenus();
+  const laag = document.querySelector('#lagen .laag:last-child');
+  if (laag) laag.remove();
+});
+
+// ---------- vensters ----------
+function venster(html) {
+  const laag = document.createElement('div');
+  laag.className = 'laag';
+  laag.innerHTML = '<div class="venster" role="dialog" aria-modal="true">' + html + '</div>';
+  laag.addEventListener('mousedown', (e) => { if (e.target === laag) laag.remove(); });
+  $('#lagen').appendChild(laag);
+  const eerste = laag.querySelector('input,select,textarea,button');
+  if (eerste) eerste.focus();
+  return laag;
+}
+
+function bevestig(titel, tekst, actie) {
+  const laag = venster('<h2>' + esc(titel) + '</h2><p style="margin:0;font-size:14px;color:var(--zacht)">' + esc(tekst) + '</p><div class="knoppen"><button class="knop licht" data-nee>Annuleren</button><button class="knop gevaar" data-ja>Verwijderen</button></div>');
+  $('[data-nee]', laag).onclick = () => laag.remove();
+  $('[data-ja]', laag).onclick = async (e) => {
+    e.target.disabled = true;
+    try { await actie(); laag.remove(); } catch (err) { melding(err.message, true); e.target.disabled = false; }
+  };
+}
+
+function sectieVenster(sectie) {
+  const laag = venster('<h2>' + (sectie ? 'Sectie wijzigen' : 'Nieuwe sectie') + '</h2>' +
+    '<label class="veld">Naam<input type="text" id="snaam" value="' + esc(sectie ? sectie.naam : '') + '" maxlength="80"></label>' +
+    '<div class="knoppen"><button class="knop licht" data-nee>Annuleren</button><button class="knop" data-ja>Opslaan</button></div>');
+  $('[data-nee]', laag).onclick = () => laag.remove();
+  const opslaan = async () => {
+    const naam = $('#snaam', laag).value.trim();
+    if (!naam) return melding('Vul een naam in', true);
+    $('[data-ja]', laag).disabled = true;
+    try {
+      if (sectie) await api('PATCH', '/api/secties/' + sectie.id, { naam });
+      else await api('POST', '/api/secties', { naam });
+      laag.remove(); melding('Opgeslagen'); await laad();
+    } catch (e) { melding(e.message, true); $('[data-ja]', laag).disabled = false; }
+  };
+  $('[data-ja]', laag).onclick = opslaan;
+  $('#snaam', laag).addEventListener('keydown', (e) => { if (e.key === 'Enter') opslaan(); });
+}
+
+function leesBestand(bestand) {
+  return new Promise((resolve, reject) => {
+    if (bestand.size > 5 * 1024 * 1024) return reject(new Error(bestand.name + ' is groter dan 5 MB'));
+    const r = new FileReader();
+    r.onload = () => resolve({ filename: bestand.name, contentType: bestand.type, base64: String(r.result).split(',')[1], voorbeeld: r.result });
+    r.onerror = () => reject(new Error('Kon ' + bestand.name + ' niet lezen'));
+    r.readAsDataURL(bestand);
+  });
+}
+
+function appVenster(app) {
+  const nieuw = !app;
+  const v = app || { naam: '', sectieId: (data.secties[0] || {}).id, link: '', uitleg: '', loom: [], zichtbaar: ['Beheer', 'Medewerker'], screenshots: [], logo: null };
+  const wachtrij = { screenshots: [], logo: null };
+  const opties = [...data.secties].sort((a, b) => a.volgorde - b.volgorde).map((s) => '<option value="' + s.id + '"' + (s.id === v.sectieId ? ' selected' : '') + '>' + esc(s.naam) + '</option>').join('');
+  const laag = venster(
+    '<div class="venster-kop"><h2>' + (nieuw ? 'Nieuwe app' : esc(v.naam) + ' bewerken') + '</h2><button class="sluit" data-nee aria-label="Sluiten">' + KRUIS + '</button></div>' +
+    '<label class="veld">Naam<input type="text" id="fnaam" value="' + esc(v.naam) + '" maxlength="80"></label>' +
+    '<label class="veld">Sectie<select id="fsectie">' + opties + '</select></label>' +
+    '<label class="veld">Link<input type="url" id="flink" value="' + esc(v.link) + '" placeholder="https://"></label>' +
+    '<label class="veld">Uitleg<textarea id="fuitleg" rows="3">' + esc(v.uitleg) + '</textarea></label>' +
+    '<div class="blok"><span>Loom-video\'s</span><div class="vkop"><span>Titel</span><span>Korte uitleg</span><span>Link</span><span></span></div><div id="fvideos" class="blok"></div><div><button type="button" class="knop licht" id="fvideoplus">' + PLUS + 'Video toevoegen</button></div></div>' +
+    '<div class="blok"><span>Logo</span><div class="logo-rij" id="flogo"></div></div>' +
+    '<div class="blok"><span>Screenshots</span><div class="duimen" id="fduimen"></div><label class="upload">' + PLUS + 'Screenshots toevoegen<input type="file" id="fscreens" accept="image/*" multiple></label></div>' +
+    '<div class="blok"><span>Zichtbaar voor</span><div class="vinkjes"><label><input type="checkbox" id="fbeheer"' + ((v.zichtbaar || []).includes('Beheer') ? ' checked' : '') + '> Beheer</label><label><input type="checkbox" id="fmedewerker"' + ((v.zichtbaar || []).includes('Medewerker') ? ' checked' : '') + '> Medewerker</label></div></div>' +
+    '<div class="knoppen"><button class="knop licht" data-nee>Annuleren</button><button class="knop" data-ja>Opslaan</button></div>'
+  );
+  laag.querySelectorAll('[data-nee]').forEach((b) => (b.onclick = () => laag.remove()));
+
+  // Bestaande bijlagen direct verwijderen gaat via de server; nieuwe staan in de wachtrij tot Opslaan.
+  let bestaand = { screenshots: [...(v.screenshots || [])], logo: v.logo };
+  function tekenLogo() {
+    const box = $('#flogo', laag);
+    const huidig = wachtrij.logo ? wachtrij.logo.voorbeeld : bestaand.logo ? bestaand.logo.url : null;
+    box.innerHTML = (huidig ? '<div class="logo"><img src="' + esc(huidig) + '" alt=""></div><button class="knop licht" data-weglogo>Verwijderen</button>' : '<span>Automatisch opgehaald via de link.</span>') +
+      '<label class="upload">' + PLUS + (huidig ? 'Ander logo' : 'Eigen logo uploaden') + '<input type="file" id="flogobestand" accept="image/*"></label>';
+    $('#flogobestand', laag).onchange = async (e) => {
+      try { wachtrij.logo = await leesBestand(e.target.files[0]); tekenLogo(); } catch (err) { melding(err.message, true); }
+    };
+    const weg = $('[data-weglogo]', laag);
+    if (weg) weg.onclick = async () => {
+      if (wachtrij.logo) { wachtrij.logo = null; return tekenLogo(); }
+      try { await api('DELETE', '/api/apps/' + app.id + '/logo/' + bestaand.logo.id); bestaand.logo = null; tekenLogo(); laad(); } catch (err) { melding(err.message, true); }
+    };
+  }
+  function tekenDuimen() {
+    const box = $('#fduimen', laag);
+    box.innerHTML = bestaand.screenshots.map((s) => '<div class="duim"><img src="' + esc(s.url) + '" alt=""><button data-wegscreen="' + esc(s.id) + '" aria-label="Screenshot verwijderen">×</button></div>').join('') +
+      wachtrij.screenshots.map((s, i) => '<div class="duim"><img src="' + esc(s.voorbeeld) + '" alt=""><button data-wegnieuw="' + i + '" aria-label="Screenshot verwijderen">×</button></div>').join('');
+    box.querySelectorAll('[data-wegscreen]').forEach((b) => (b.onclick = async () => {
+      try { await api('DELETE', '/api/apps/' + app.id + '/screenshots/' + b.dataset.wegscreen); bestaand.screenshots = bestaand.screenshots.filter((s) => s.id !== b.dataset.wegscreen); tekenDuimen(); laad(); } catch (err) { melding(err.message, true); }
+    }));
+    box.querySelectorAll('[data-wegnieuw]').forEach((b) => (b.onclick = () => { wachtrij.screenshots.splice(Number(b.dataset.wegnieuw), 1); tekenDuimen(); }));
+  }
+  $('#fscreens', laag).onchange = async (e) => {
+    for (const f of e.target.files) { try { wachtrij.screenshots.push(await leesBestand(f)); } catch (err) { melding(err.message, true); } }
+    e.target.value = '';
+    tekenDuimen();
+  };
+  const videos = (v.loom || []).map((x) => ({ titel: x.titel || '', uitleg: x.uitleg || '', url: x.url || '' }));
+  if (!videos.length) videos.push({ titel: '', uitleg: '', url: '' });
+  function tekenVideos() {
+    const box = $('#fvideos', laag);
+    box.innerHTML = videos.map((x, i) =>
+      '<div class="vrij">' +
+      '<input type="text" data-i="' + i + '" data-k="titel" value="' + esc(x.titel) + '" placeholder="Titel" aria-label="Titel video ' + (i + 1) + '">' +
+      '<input type="text" data-i="' + i + '" data-k="uitleg" value="' + esc(x.uitleg) + '" placeholder="Korte uitleg" aria-label="Uitleg video ' + (i + 1) + '">' +
+      '<input type="url" data-i="' + i + '" data-k="url" value="' + esc(x.url) + '" placeholder="https://www.loom.com/share/..." aria-label="Link video ' + (i + 1) + '">' +
+      '<button type="button" data-wegvideo="' + i + '" aria-label="Video ' + (i + 1) + ' verwijderen">×</button></div>').join('');
+    box.querySelectorAll('input').forEach((inp) => (inp.oninput = () => { videos[Number(inp.dataset.i)][inp.dataset.k] = inp.value; }));
+    box.querySelectorAll('[data-wegvideo]').forEach((b) => (b.onclick = () => { videos.splice(Number(b.dataset.wegvideo), 1); tekenVideos(); }));
+  }
+  $('#fvideoplus', laag).onclick = () => {
+    videos.push({ titel: '', uitleg: '', url: '' });
+    tekenVideos();
+    $('#fvideos', laag).lastElementChild.querySelector('input').focus();
+  };
+  tekenVideos();
+  tekenLogo();
+  tekenDuimen();
+
+  $('[data-ja]', laag).onclick = async (e) => {
+    const zicht = [];
+    if ($('#fbeheer', laag).checked) zicht.push('Beheer');
+    if ($('#fmedewerker', laag).checked) zicht.push('Medewerker');
+    const body = { naam: $('#fnaam', laag).value.trim(), sectieId: $('#fsectie', laag).value, link: $('#flink', laag).value.trim(), uitleg: $('#fuitleg', laag).value, loom: videos.filter((x) => x.url.trim()), zichtbaar: zicht };
+    const zonderLink = videos.filter((x) => !x.url.trim() && (x.titel.trim() || x.uitleg.trim()));
+    if (zonderLink.length) return melding('Een video heeft nog geen link', true);
+    if (!body.naam) return melding('Vul een naam in', true);
+    if (!body.sectieId) return melding('Maak eerst een sectie aan', true);
+    e.target.disabled = true;
+    e.target.textContent = 'Bezig met opslaan...';
+    try {
+      let id = app && app.id;
+      if (nieuw) id = (await api('POST', '/api/apps', body)).id;
+      else await api('PATCH', '/api/apps/' + id, body);
+      if (wachtrij.logo) await api('POST', '/api/apps/' + id + '/logo', wachtrij.logo);
+      for (const s of wachtrij.screenshots) await api('POST', '/api/apps/' + id + '/screenshots', s);
+      laag.remove();
+      melding('Opgeslagen');
+      await laad();
+    } catch (err) {
+      melding(err.message, true);
+      e.target.disabled = false;
+      e.target.textContent = 'Opslaan';
+    }
+  };
+}
+
+function uitlegVenster(app) {
+  const sectie = data.secties.find((s) => s.id === app.sectieId);
+  const videos = (app.loom || []).map((v) => '<a class="video" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + SPEEL + '<span><b>' + esc(v.titel) + '</b>' + (v.uitleg ? '<small>' + esc(v.uitleg) + '</small>' : '') + '</span></a>').join('') || '<span style="font-size:14px;color:var(--zacht)">Nog geen video\'s voor deze app.</span>';
+  const beelden = (app.screenshots || []).length
+    ? '<div class="grootbeeld">' + app.screenshots.map((s) => '<a href="' + esc(s.groot || s.url) + '" target="_blank" rel="noopener"><img src="' + esc(s.url) + '" alt="Screenshot ' + esc(app.naam) + '"></a>').join('') + '</div>'
+    : '<span style="font-size:14px;color:var(--zacht)">Nog geen screenshots.</span>';
+  const laag = venster(
+    '<div class="venster-kop"><div><small style="color:var(--zacht)">' + esc(sectie ? sectie.naam : '') + '</small><h2>' + esc(app.naam) + '</h2></div><button class="sluit" data-nee aria-label="Sluiten">' + KRUIS + '</button></div>' +
+    (app.uitleg ? '<p style="margin:0;line-height:1.5">' + esc(app.uitleg) + '</p>' : '') +
+    '<div class="blok"><span>Video\'s</span>' + videos + '</div>' +
+    '<div class="blok"><span>Screenshots</span>' + beelden + '</div>' +
+    (app.link ? '<div><a class="knop" href="' + esc(app.link) + '" target="_blank" rel="noopener">' + esc(app.naam) + ' openen</a></div>' : '')
+  );
+  $('[data-nee]', laag).onclick = () => laag.remove();
+}
+
+laad();
+</script>
+</body>
+</html>
