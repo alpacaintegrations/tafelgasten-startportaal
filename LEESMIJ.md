@@ -15,15 +15,15 @@ Er hoeft niets geïnstalleerd te worden (geen `npm install`).
 
 ## Airtable-base Startportaal (appGIZrbn1Tfg7q4J)
 - **Secties**: Naam, Volgorde
-- **Apps**: Naam, Sectie, Link, Uitleg, Loom (lijst met video's: titel, uitleg, link; wordt door het portaal beheerd), Screenshots, Logo, Zichtbaar voor, Volgorde
+- **Apps**: Naam, Sectie, Link, Uitleg, Loom (lijst met video's: titel, uitleg, link; wordt door het portaal beheerd), Screenshots, Logo, Logo-domein, Zichtbaar voor, Volgorde
 
 ## Online zetten (Railway)
 1. Railway: New Project, Deploy from GitHub repo, kies `tafelgasten-startportaal`.
-2. Variables: `AIRTABLE_TOKEN` (verplicht online: zonder token gaan wijzigingen bij elke herstart verloren). Optioneel `PORTAAL_WACHTWOORD`: dan vraagt de browser om een wachtwoord (gebruikersnaam maakt niet uit).
+2. Variables: `AIRTABLE_TOKEN` (verplicht online: zonder token gaan wijzigingen bij elke herstart verloren). Optioneel `BRANDFETCH_CLIENT_ID` (gratis via developers.brandfetch.com, voor betere logo's) en `PORTAAL_WACHTWOORD`: dan vraagt de browser om een wachtwoord (gebruikersnaam maakt niet uit).
 3. Settings, Networking: Generate Domain.
 
 ## Let op
 - Er zit nog geen Microsoft-login op. "Bekijk als" is tijdelijk om beide weergaven te testen. Zonder `PORTAAL_WACHTWOORD` kan iedereen met de link alles zien en aanpassen.
 - Zoekmachines worden geweerd (noindex), maar dat is geen beveiliging.
-- Logo's komen automatisch van de website achter de link. Een eigen logo uploaden gaat via Bewerken.
+- Logo's komen automatisch van de website achter de link (eerst Brandfetch als `BRANDFETCH_CLIENT_ID` is ingevuld). Staat de app op een ander domein dan het merk, vul dan bij Bewerken 'Logo ophalen van' in (bijv. mailblue.nl). Een eigen logo uploaden kan ook.
 - Screenshots en logo's: maximaal 5 MB per bestand, png, jpg, gif of webp.

@@ -45,7 +45,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 1
+      "volgorde": 1,
+      "logoDomein": ""
     },
     {
       "id": "a2",
@@ -60,7 +61,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 2
+      "volgorde": 2,
+      "logoDomein": ""
     },
     {
       "id": "a3",
@@ -75,7 +77,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 3
+      "volgorde": 3,
+      "logoDomein": ""
     },
     {
       "id": "a4",
@@ -94,7 +97,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 4
+      "volgorde": 4,
+      "logoDomein": ""
     },
     {
       "id": "a5",
@@ -108,7 +112,8 @@
       "zichtbaar": [
         "Beheer"
       ],
-      "volgorde": 1
+      "volgorde": 1,
+      "logoDomein": ""
     },
     {
       "id": "a6",
@@ -123,7 +128,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 1
+      "volgorde": 1,
+      "logoDomein": ""
     },
     {
       "id": "a7",
@@ -138,7 +144,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 2
+      "volgorde": 2,
+      "logoDomein": ""
     },
     {
       "id": "a8",
@@ -153,7 +160,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 3
+      "volgorde": 3,
+      "logoDomein": ""
     },
     {
       "id": "a9",
@@ -168,7 +176,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 4
+      "volgorde": 4,
+      "logoDomein": ""
     },
     {
       "id": "a10",
@@ -183,7 +192,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 5
+      "volgorde": 5,
+      "logoDomein": ""
     },
     {
       "id": "a11",
@@ -198,7 +208,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 6
+      "volgorde": 6,
+      "logoDomein": ""
     },
     {
       "id": "a12",
@@ -213,7 +224,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 1
+      "volgorde": 1,
+      "logoDomein": "mailblue.nl"
     },
     {
       "id": "a13",
@@ -228,7 +240,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 2
+      "volgorde": 2,
+      "logoDomein": ""
     },
     {
       "id": "a14",
@@ -243,7 +256,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 1
+      "volgorde": 1,
+      "logoDomein": ""
     },
     {
       "id": "a15",
@@ -258,7 +272,8 @@
         "Beheer",
         "Medewerker"
       ],
-      "volgorde": 1
+      "volgorde": 1,
+      "logoDomein": ""
     }
   ]
 }

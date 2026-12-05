@@ -184,17 +184,21 @@ function hoofddomein(h) {
   return d.length > 2 ? d.slice(-2).join('.') : h;
 }
 function logoBronnen(h) {
+  const b = (x) => ({ src: 'https://cdn.brandfetch.io/domain/' + encodeURIComponent(x) + '/icon/w/128/h/128/fallback/404?c=' + encodeURIComponent(data.brandfetch), min: 16 });
   const g = (x) => ({ src: 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(x) + '&sz=128', min: 32 });
   const d = (x) => ({ src: 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(x) + '.ico', min: 16 });
-  const lijst = [g(h), d(h)];
   const r = hoofddomein(h);
+  const lijst = [];
+  if (data.brandfetch) lijst.push(b(h));
+  if (data.brandfetch && r !== h) lijst.push(b(r));
+  lijst.push(g(h), d(h));
   if (r !== h) lijst.push(g(r), d(r));
   return lijst;
 }
 function logoHtml(app) {
   const letter = esc((app.naam || '?').charAt(0).toUpperCase());
   if (app.logo && app.logo.url) return '<div class="logo"><img src="' + esc(app.logo.url) + '" alt=""></div>';
-  const h = host(app.link);
+  const h = app.logoDomein || host(app.link);
   if (!h) return '<div class="logo"><b>' + letter + '</b></div>';
   return '<div class="logo" data-zoeklogo="' + esc(h) + '"><b>' + letter + '</b></div>';
 }
@@ -368,7 +372,7 @@ function appVenster(app) {
     '<label class="veld">Link<input type="url" id="flink" value="' + esc(v.link) + '" placeholder="https://"></label>' +
     '<label class="veld">Uitleg<textarea id="fuitleg" rows="3">' + esc(v.uitleg) + '</textarea></label>' +
     '<div class="blok"><span>Loom-video\'s</span><div class="vkop"><span>Titel</span><span>Korte uitleg</span><span>Link</span><span></span></div><div id="fvideos" class="blok"></div><div><button type="button" class="knop licht" id="fvideoplus">' + PLUS + 'Video toevoegen</button></div></div>' +
-    '<div class="blok"><span>Logo</span><div class="logo-rij" id="flogo"></div></div>' +
+    '<div class="blok"><span>Logo</span><div class="logo-rij" id="flogo"></div><label class="veld" style="font-weight:normal">Logo ophalen van andere website (optioneel)<input type="text" id="flogodomein" value="' + esc(v.logoDomein || '') + '" placeholder="bijv. mailblue.nl"></label></div>' +
     '<div class="blok"><span>Screenshots</span><div class="duimen" id="fduimen"></div><label class="upload">' + PLUS + 'Screenshots toevoegen<input type="file" id="fscreens" accept="image/*" multiple></label></div>' +
     '<div class="blok"><span>Zichtbaar voor</span><div class="vinkjes"><label><input type="checkbox" id="fbeheer"' + ((v.zichtbaar || []).includes('Beheer') ? ' checked' : '') + '> Beheer</label><label><input type="checkbox" id="fmedewerker"' + ((v.zichtbaar || []).includes('Medewerker') ? ' checked' : '') + '> Medewerker</label></div></div>' +
     '<div class="knoppen"><button class="knop licht" data-nee>Annuleren</button><button class="knop" data-ja>Opslaan</button></div>'
@@ -431,7 +435,7 @@ function appVenster(app) {
     const zicht = [];
     if ($('#fbeheer', laag).checked) zicht.push('Beheer');
     if ($('#fmedewerker', laag).checked) zicht.push('Medewerker');
-    const body = { naam: $('#fnaam', laag).value.trim(), sectieId: $('#fsectie', laag).value, link: $('#flink', laag).value.trim(), uitleg: $('#fuitleg', laag).value, loom: videos.filter((x) => x.url.trim()), zichtbaar: zicht };
+    const body = { naam: $('#fnaam', laag).value.trim(), sectieId: $('#fsectie', laag).value, link: $('#flink', laag).value.trim(), logoDomein: $('#flogodomein', laag).value.trim(), uitleg: $('#fuitleg', laag).value, loom: videos.filter((x) => x.url.trim()), zichtbaar: zicht };
     const zonderLink = videos.filter((x) => !x.url.trim() && (x.titel.trim() || x.uitleg.trim()));
     if (zonderLink.length) return melding('Een video heeft nog geen link', true);
     if (!body.naam) return melding('Vul een naam in', true);

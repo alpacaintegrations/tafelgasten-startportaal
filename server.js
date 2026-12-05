@@ -24,6 +24,8 @@ const MAX_UPLOAD = 5 * 1024 * 1024; // Airtable accepteert max 5 MB per upload
 // Optioneel: zet PORTAAL_WACHTWOORD om het hele portaal achter een simpel wachtwoord te zetten
 // (tot de Microsoft-login erop zit). Leeg = geen wachtwoord.
 const WACHTWOORD = process.env.PORTAAL_WACHTWOORD || '';
+// Optioneel: client ID van Brandfetch (gratis, openbaar) voor betere logo's.
+const BRANDFETCH = process.env.BRANDFETCH_CLIENT_ID || '';
 
 function wachtwoordOk(req) {
   if (!WACHTWOORD) return true;
@@ -53,6 +55,7 @@ const F = {
   aLogo: 'fld9zRsRGiImXqzE1',
   aZicht: 'fldhBVzXnShRct1Lv',
   aVolgorde: 'fldo66GlSHeves05H',
+  aLogoDomein: 'fld2YvZQ05Memb819',
 };
 const BIJLAGE_VELD = { screenshots: F.aScreens, logo: F.aLogo };
 
@@ -92,6 +95,10 @@ function schoonLink(link) {
   const l = String(link || '').trim();
   if (!l) return '';
   return /^https?:\/\//i.test(l) ? l : 'https://' + l;
+}
+function schoonDomein(d) {
+  const t = String(d || '').trim().toLowerCase().replace(/^https?:\/\//, '').split(/[/?#]/)[0];
+  return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(t) ? t : '';
 }
 function schoonZicht(z) {
   const geldig = ['Beheer', 'Medewerker'];
@@ -228,6 +235,7 @@ const airtable = {
           loom: parseLoom(f[F.aLoom]),
           screenshots: (f[F.aScreens] || []).map(bijlage),
           logo: logo ? bijlage(logo) : null,
+          logoDomein: f[F.aLogoDomein] || '',
           zichtbaar: f[F.aZicht] || [],
           volgorde: f[F.aVolgorde] || 0,
         };
@@ -254,6 +262,7 @@ const airtable = {
       [F.aUitleg]: v.uitleg || '',
       [F.aLoom]: v.loomTekst || '',
       [F.aZicht]: v.zichtbaar,
+      [F.aLogoDomein]: v.logoDomein || '',
     };
   },
   async nieuweApp(v) {
@@ -329,6 +338,7 @@ function appVelden(b) {
     uitleg: String(b.uitleg || ''),
     loomTekst: JSON.stringify(schoonVideos(b.loom)),
     zichtbaar: schoonZicht(b.zichtbaar),
+    logoDomein: schoonDomein(b.logoDomein),
   };
 }
 
@@ -357,7 +367,7 @@ const server = http.createServer(async (req, res) => {
     return res.end('User-agent: *\nDisallow: /\n');
   }
   try {
-    if (p === '/api/data' && m === 'GET') return stuurJson(res, 200, { ...(await opslag.alles()), modus: TOKEN ? 'airtable' : 'lokaal' });
+    if (p === '/api/data' && m === 'GET') return stuurJson(res, 200, { ...(await opslag.alles()), modus: TOKEN ? 'airtable' : 'lokaal', brandfetch: BRANDFETCH });
 
     if (p === '/api/secties' && m === 'POST') {
       const b = await leesBody(req);
