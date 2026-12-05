@@ -21,6 +21,8 @@ header{background:#fff;border-bottom:1px solid var(--lijn)}
 .kop nav{display:flex;gap:18px;font-size:14px}
 .kop nav a{text-decoration:none}
 .kop nav a:hover{text-decoration:underline}
+.wie{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--zacht)}
+.wie a{color:var(--blauw)}
 .rechts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wissel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--zacht)}
 .wissel div{display:flex;background:#eef1f6;border-radius:10px;padding:4px;gap:4px}
@@ -120,6 +122,7 @@ footer nav a{text-decoration:none}
         Bekijk als
         <div><button data-rol="beheer">Beheer</button><button data-rol="medewerker">Medewerker</button></div>
       </div>
+      <div class="wie" id="wie"></div>
       <div class="plus" id="plusplek"></div>
     </div>
   </div>
@@ -164,6 +167,7 @@ function melding(tekst, isFout) {
 async function api(methode, url, body) {
   const res = await fetch(url, { method: methode, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   const json = await res.json().catch(() => ({}));
+  if (res.status === 401 && data.login) { location.reload(); throw new Error('Opnieuw inloggen...'); }
   if (!res.ok) throw new Error(json.fout || 'Er ging iets mis');
   return json;
 }
@@ -171,6 +175,11 @@ async function api(methode, url, body) {
 async function laad() {
   try {
     data = await api('GET', '/api/data');
+    if (data.login && data.gebruiker) {
+      rol = data.gebruiker.rol;
+      document.querySelector('.wissel').style.display = 'none';
+      $('#wie').innerHTML = '<span>' + esc(data.gebruiker.naam || data.gebruiker.email) + '</span><a href="/auth/logout">Uitloggen</a>';
+    }
     $('#modus').textContent = data.modus === 'airtable' ? 'Gegevens uit Airtable' : 'Lokale testgegevens (niet gekoppeld aan Airtable)';
     teken();
   } catch (e) {

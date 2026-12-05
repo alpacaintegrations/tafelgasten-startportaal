@@ -38,6 +38,152 @@ function wachtwoordOk(req) {
   return crypto.timingSafeEqual(a, b);
 }
 
+// ---------- Microsoft-login (Entra) ----------
+// Aan zodra ENTRA_TENANT_ID, ENTRA_CLIENT_ID en ENTRA_CLIENT_SECRET gevuld zijn.
+// Rollen komen uit de app-rollen 'Beheer' en 'Medewerker' van de app-registratie Startportaal.
+const ENTRA = {
+  tenant: process.env.ENTRA_TENANT_ID || '',
+  client: process.env.ENTRA_CLIENT_ID || '',
+  secret: process.env.ENTRA_CLIENT_SECRET || '',
+};
+const LOGIN_AAN = !!(ENTRA.tenant && ENTRA.client && ENTRA.secret);
+const BASIS_URL = (process.env.BASIS_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const REDIRECT_URI = BASIS_URL + '/auth/callback';
+const VEILIG = BASIS_URL.startsWith('https://');
+const SESSIE_GEHEIM = process.env.SESSIE_GEHEIM || crypto.randomBytes(32).toString('hex');
+const SESSIE_DUUR = 12 * 60 * 60 * 1000; // 12 uur ingelogd blijven
+
+const b64url = (buf) => Buffer.from(buf).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+const vanB64url = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+function teken(obj) {
+  const inhoud = b64url(JSON.stringify(obj));
+  const sig = b64url(crypto.createHmac('sha256', SESSIE_GEHEIM).update(inhoud).digest());
+  return inhoud + '.' + sig;
+}
+function leesGetekend(waarde) {
+  const [inhoud, sig] = String(waarde || '').split('.');
+  if (!inhoud || !sig) return null;
+  const goed = b64url(crypto.createHmac('sha256', SESSIE_GEHEIM).update(inhoud).digest());
+  if (goed.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(goed), Buffer.from(sig))) return null;
+  try {
+    const obj = JSON.parse(vanB64url(inhoud).toString('utf8'));
+    return obj.exp && obj.exp > Date.now() ? obj : null;
+  } catch (e) {
+    return null;
+  }
+}
+function cookies(req) {
+  const uit = {};
+  for (const deel of String(req.headers.cookie || '').split(';')) {
+    const i = deel.indexOf('=');
+    if (i > 0) uit[deel.slice(0, i).trim()] = decodeURIComponent(deel.slice(i + 1).trim());
+  }
+  return uit;
+}
+function cookieKop(naam, waarde, maxSec) {
+  return `${naam}=${encodeURIComponent(waarde)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxSec}${VEILIG ? '; Secure' : ''}`;
+}
+function gebruikerVan(req) {
+  if (!LOGIN_AAN) return null;
+  return leesGetekend(cookies(req).tg_sessie);
+}
+function stuurPagina(res, status, titel, tekst, knop) {
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  res.end(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titel)}</title><link rel="icon" href="/tg-icoon.png">
+<style>body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#2b2f36;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.k{background:#fff;border-radius:16px;padding:32px;max-width:420px;width:100%;box-shadow:0 6px 18px rgba(33,56,110,.09);border-top:4px solid #e51156;text-align:center}
+img{height:34px;margin-bottom:20px}h1{font-size:20px;color:#21386e;margin:0 0 10px}p{color:#5d6470;line-height:1.5;margin:0 0 20px}
+a.b{display:inline-block;background:#21386e;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px}</style></head>
+<body><div class="k"><img src="/logo.png" alt="Tafelgasten"><h1>${esc(titel)}</h1><p>${esc(tekst)}</p>${knop ? `<a class="b" href="${esc(knop[1])}">${esc(knop[0])}</a>` : ''}</div></body></html>`);
+}
+
+async function loginStart(req, res, url) {
+  const state = b64url(crypto.randomBytes(16));
+  const nonce = b64url(crypto.randomBytes(16));
+  const terug = (url.searchParams.get('terug') || '/').startsWith('/') ? url.searchParams.get('terug') || '/' : '/';
+  const params = new URLSearchParams({
+    client_id: ENTRA.client,
+    response_type: 'code',
+    redirect_uri: REDIRECT_URI,
+    response_mode: 'query',
+    scope: 'openid profile email',
+    state,
+    nonce,
+  });
+  res.writeHead(302, {
+    'Set-Cookie': cookieKop('tg_login', teken({ state, nonce, terug, exp: Date.now() + 10 * 60 * 1000 }), 600),
+    Location: `https://login.microsoftonline.com/${ENTRA.tenant}/oauth2/v2.0/authorize?${params}`,
+  });
+  res.end();
+}
+
+async function loginTerug(req, res, url) {
+  const login = leesGetekend(cookies(req).tg_login);
+  const weg = cookieKop('tg_login', '', 0);
+  if (url.searchParams.get('error')) {
+    const omschrijving = url.searchParams.get('error_description') || '';
+    const geenToegang = /AADSTS50105/.test(omschrijving);
+    res.setHeader('Set-Cookie', weg);
+    return stuurPagina(res, 403, geenToegang ? 'Geen toegang' : 'Inloggen mislukt',
+      geenToegang ? 'Je account heeft nog geen toegang tot het startportaal. Vraag Nikaj of Stefan om je toe te voegen.' : 'Er ging iets mis bij het inloggen bij Microsoft. Probeer het opnieuw.',
+      ['Opnieuw proberen', '/auth/login']);
+  }
+  if (!login || login.state !== url.searchParams.get('state')) {
+    res.setHeader('Set-Cookie', weg);
+    return stuurPagina(res, 400, 'Inloggen verlopen', 'De inlogpoging is verlopen of ongeldig. Probeer het opnieuw.', ['Opnieuw inloggen', '/auth/login']);
+  }
+  const tokenRes = await fetch(`https://login.microsoftonline.com/${ENTRA.tenant}/oauth2/v2.0/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: ENTRA.client,
+      client_secret: ENTRA.secret,
+      grant_type: 'authorization_code',
+      code: url.searchParams.get('code') || '',
+      redirect_uri: REDIRECT_URI,
+      scope: 'openid profile email',
+    }),
+  });
+  const tokens = await tokenRes.json().catch(() => ({}));
+  if (!tokenRes.ok || !tokens.id_token) {
+    console.error('Entra token-fout:', tokens.error, tokens.error_description);
+    res.setHeader('Set-Cookie', weg);
+    return stuurPagina(res, 502, 'Inloggen mislukt', 'Microsoft gaf geen geldige login terug. Probeer het opnieuw of neem contact op met Rick.', ['Opnieuw proberen', '/auth/login']);
+  }
+  // Het id_token komt rechtstreeks van Microsoft via TLS (code flow met client secret);
+  // we controleren de inhoud: voor wie, van wie, niet verlopen, en de nonce van deze poging.
+  let c;
+  try {
+    c = JSON.parse(vanB64url(tokens.id_token.split('.')[1]).toString('utf8'));
+  } catch (e) {
+    c = {};
+  }
+  const nu = Math.floor(Date.now() / 1000);
+  const geldig =
+    c.aud === ENTRA.client &&
+    c.tid === ENTRA.tenant &&
+    c.iss === `https://login.microsoftonline.com/${ENTRA.tenant}/v2.0` &&
+    c.exp > nu &&
+    c.nonce === login.nonce;
+  if (!geldig) {
+    res.setHeader('Set-Cookie', weg);
+    return stuurPagina(res, 401, 'Inloggen mislukt', 'De login kon niet worden gecontroleerd. Probeer het opnieuw.', ['Opnieuw proberen', '/auth/login']);
+  }
+  const rollen = Array.isArray(c.roles) ? c.roles : [];
+  const rol = rollen.includes('Beheer') ? 'beheer' : rollen.includes('Medewerker') ? 'medewerker' : '';
+  if (!rol) {
+    res.setHeader('Set-Cookie', weg);
+    return stuurPagina(res, 403, 'Geen toegang', 'Je bent ingelogd, maar je account heeft nog geen rol in het startportaal. Vraag Nikaj of Stefan om je toe te voegen.', ['Opnieuw proberen', '/auth/login']);
+  }
+  const sessie = { naam: c.name || c.preferred_username || '', email: c.preferred_username || c.email || '', rol, exp: Date.now() + SESSIE_DUUR };
+  res.writeHead(302, {
+    'Set-Cookie': [weg, cookieKop('tg_sessie', teken(sessie), SESSIE_DUUR / 1000)],
+    Location: login.terug || '/',
+  });
+  res.end();
+}
+
 // Airtable-ID's van de base Startportaal
 const T = {
   secties: 'tblF7afx4w5fhLfXL',
@@ -358,7 +504,7 @@ const server = http.createServer(async (req, res) => {
   const p = decodeURIComponent(url.pathname);
   const m = req.method;
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  if (!wachtwoordOk(req)) {
+  if (!LOGIN_AAN && !wachtwoordOk(req)) {
     res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Tafelgasten Startportaal", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Wachtwoord nodig');
   }
@@ -367,7 +513,39 @@ const server = http.createServer(async (req, res) => {
     return res.end('User-agent: *\nDisallow: /\n');
   }
   try {
-    if (p === '/api/data' && m === 'GET') return stuurJson(res, 200, { ...(await opslag.alles()), modus: TOKEN ? 'airtable' : 'lokaal', brandfetch: BRANDFETCH });
+    // --- login ---
+    let gebruiker = null;
+    if (LOGIN_AAN) {
+      if (p === '/auth/login') return await loginStart(req, res, url);
+      if (p === '/auth/callback') return await loginTerug(req, res, url);
+      if (p === '/auth/logout') {
+        res.setHeader('Set-Cookie', cookieKop('tg_sessie', '', 0));
+        return stuurPagina(res, 200, 'Je bent uitgelogd', 'Tot de volgende keer.', ['Opnieuw inloggen', '/auth/login']);
+      }
+      const vrij = ['/logo.png', '/tg-icoon.png'].includes(p);
+      gebruiker = gebruikerVan(req);
+      if (!gebruiker && !vrij) {
+        if (p.startsWith('/api/')) throw fout(401, 'Je bent niet (meer) ingelogd. Vernieuw de pagina.');
+        res.writeHead(302, { Location: '/auth/login?terug=' + encodeURIComponent(p) });
+        return res.end();
+      }
+      // Alleen beheer mag iets wijzigen; dat controleert de server, niet alleen de knoppen.
+      if (p.startsWith('/api/') && m !== 'GET' && gebruiker.rol !== 'beheer') throw fout(403, 'Alleen beheer kan wijzigingen maken');
+    }
+    // Wijzigingen alleen als JSON vanaf het portaal zelf (blokkeert formulieren van andere sites).
+    if (p.startsWith('/api/') && (m === 'POST' || m === 'PATCH') && !String(req.headers['content-type'] || '').includes('application/json')) throw fout(415, 'Ongeldig verzoek');
+
+    if (p === '/api/data' && m === 'GET') {
+      const d = await opslag.alles();
+      if (gebruiker && gebruiker.rol !== 'beheer') d.apps = d.apps.filter((a) => (a.zichtbaar || []).includes('Medewerker'));
+      return stuurJson(res, 200, {
+        ...d,
+        modus: TOKEN ? 'airtable' : 'lokaal',
+        brandfetch: BRANDFETCH,
+        login: LOGIN_AAN,
+        gebruiker: gebruiker ? { naam: gebruiker.naam, email: gebruiker.email, rol: gebruiker.rol } : null,
+      });
+    }
 
     if (p === '/api/secties' && m === 'POST') {
       const b = await leesBody(req);
@@ -432,4 +610,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`Startportaal draait op http://localhost:${PORT}`);
   console.log(TOKEN ? `Gegevens: Airtable-base ${BASE}` : 'Gegevens: lokaal bestand data/data.json (geen AIRTABLE_TOKEN gevonden)');
+  console.log(LOGIN_AAN ? `Microsoft-login: aan (terugkeer-adres ${REDIRECT_URI})` : WACHTWOORD ? 'Toegang: wachtwoord' : 'Toegang: open (geen login)');
+  if (LOGIN_AAN && !process.env.SESSIE_GEHEIM) console.log('Let op: SESSIE_GEHEIM is leeg, iedereen moet na een herstart opnieuw inloggen.');
 });
