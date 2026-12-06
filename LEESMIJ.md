@@ -21,15 +21,15 @@ Er hoeft niets geïnstalleerd te worden (geen `npm install`).
 - App-registratie **Startportaal** in de Entra van Tafelgasten, type Web, single tenant.
 - App-rollen `Beheer` (mag alles aanpassen) en `Medewerker` (alleen kijken, ziet alleen apps die voor medewerkers zichtbaar staan).
 - Bedrijfstoepassing Startportaal: Toewijzing vereist = Ja. Mensen toevoegen via Gebruikers en groepen, met een rol.
-- Omleidings-URI's: `http://localhost:3000/auth/callback` en straks `https://<sliplane-adres>/auth/callback`.
+- Omleidings-URI's: `http://localhost:3000/auth/callback` en straks `https://<railway-adres>/auth/callback`.
 - In `.env`: `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `BASIS_URL`, `SESSIE_GEHEIM`.
 - De client secret verloopt (standaard na 6 maanden). Zet een herinnering om op tijd een nieuwe te maken.
 
-## Online zetten (Sliplane)
-1. Sliplane: nieuwe service, bron GitHub, repo `tafelgasten-startportaal`, branch `main`. De Dockerfile wordt automatisch gevonden.
-2. Public aan, protocol HTTP, poort `3000`, healthcheck-pad `/gezond`.
-3. Environment variables: alle regels uit `.env` met een nieuwe `SESSIE_GEHEIM` en `BASIS_URL=https://<sliplane-adres>`. `AIRTABLE_TOKEN` is online verplicht.
-4. Entra: omleidings-URI `https://<sliplane-adres>/auth/callback` toevoegen bij Authentication.
+## Online zetten (Railway)
+1. Railway (account Tafelgasten): New, GitHub Repo, `tafelgasten-startportaal`. De Dockerfile wordt automatisch gebruikt.
+2. Settings: Networking, Generate Domain. Deploy, Healthcheck Path: `/gezond`.
+3. Variables: alle regels uit `.env` behalve `PORT` en `BASIS_URL` (die pakt hij zelf van Railway), met een nieuwe `SESSIE_GEHEIM`. `AIRTABLE_TOKEN` is online verplicht.
+4. Entra: omleidings-URI `https://<railway-adres>/auth/callback` toevoegen bij Authentication.
 
 ## Let op
 - Zonder Entra-gegevens draait het portaal zonder login, met "Bekijk als" om te testen. Zet het dan niet online zonder `PORTAAL_WACHTWOORD`.

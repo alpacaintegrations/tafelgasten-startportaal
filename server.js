@@ -47,7 +47,8 @@ const ENTRA = {
   secret: process.env.ENTRA_CLIENT_SECRET || '',
 };
 const LOGIN_AAN = !!(ENTRA.tenant && ENTRA.client && ENTRA.secret);
-const BASIS_URL = (process.env.BASIS_URL || (process.env.SLIPLANE_DOMAIN ? `https://${process.env.SLIPLANE_DOMAIN}` : `http://localhost:${PORT}`)).replace(/\/$/, '');
+const HOSTING_DOMEIN = process.env.RAILWAY_PUBLIC_DOMAIN || process.env.SLIPLANE_DOMAIN || '';
+const BASIS_URL = (process.env.BASIS_URL || (HOSTING_DOMEIN ? `https://${HOSTING_DOMEIN}` : `http://localhost:${PORT}`)).replace(/\/$/, '');
 const REDIRECT_URI = BASIS_URL + '/auth/callback';
 const VEILIG = BASIS_URL.startsWith('https://');
 const SESSIE_GEHEIM = process.env.SESSIE_GEHEIM || crypto.randomBytes(32).toString('hex');
