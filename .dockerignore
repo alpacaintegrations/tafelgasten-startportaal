@@ -1,0 +1,5 @@
+.git
+.env
+data/data.json
+data/uploads
+node_modules
