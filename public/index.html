@@ -393,7 +393,8 @@ function appVenster(app) {
   function tekenLogo() {
     const box = $('#flogo', laag);
     const huidig = wachtrij.logo ? wachtrij.logo.voorbeeld : bestaand.logo ? bestaand.logo.url : null;
-    box.innerHTML = (huidig ? '<div class="logo"><img src="' + esc(huidig) + '" alt=""></div><button class="knop licht" data-weglogo>Verwijderen</button>' : '<span>Automatisch opgehaald via de link.</span>') +
+    const isStandaard = !wachtrij.logo && bestaand.logo && bestaand.logo.standaard;
+    box.innerHTML = (huidig ? '<div class="logo"><img src="' + esc(huidig) + '" alt=""></div>' + (isStandaard ? '<span>Standaardlogo</span>' : '<button class="knop licht" data-weglogo>Verwijderen</button>') : '<span>Automatisch opgehaald via de link.</span>') +
       '<label class="upload">' + PLUS + (huidig ? 'Ander logo' : 'Eigen logo uploaden') + '<input type="file" id="flogobestand" accept="image/*"></label>';
     $('#flogobestand', laag).onchange = async (e) => {
       try { wachtrij.logo = await leesBestand(e.target.files[0]); tekenLogo(); } catch (err) { melding(err.message, true); }

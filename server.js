@@ -443,6 +443,17 @@ const airtable = {
 
 const opslag = TOKEN ? airtable : lokaal;
 
+// Standaardlogo's in public/logos, gekoppeld op de naam van de app (bijv. outlook-mail.png voor "Outlook mail").
+// Een logo dat via het portaal is geüpload gaat altijd voor.
+const sleutel = (naam) => String(naam || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const STANDAARD_LOGOS = {};
+try {
+  for (const f of fs.readdirSync(path.join(__dirname, 'public', 'logos'))) {
+    const m = f.match(/^(.+)\.(png|jpe?g|svg|webp)$/i);
+    if (m) STANDAARD_LOGOS[sleutel(m[1])] = '/logos/' + encodeURIComponent(f);
+  }
+} catch (e) {}
+
 // ---------- HTTP ----------
 function fout(status, bericht) {
   const e = new Error(bericht);
@@ -527,7 +538,7 @@ const server = http.createServer(async (req, res) => {
         res.setHeader('Set-Cookie', cookieKop('tg_sessie', '', 0));
         return stuurPagina(res, 200, 'Je bent uitgelogd', 'Tot de volgende keer.', ['Opnieuw inloggen', '/auth/login']);
       }
-      const vrij = ['/logo.png', '/tg-icoon.png'].includes(p);
+      const vrij = ['/logo.png', '/tg-icoon.png'].includes(p) || p.startsWith('/logos/');
       gebruiker = gebruikerVan(req);
       if (!gebruiker && !vrij) {
         if (p.startsWith('/api/')) throw fout(401, 'Je bent niet (meer) ingelogd. Vernieuw de pagina.');
@@ -543,6 +554,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/data' && m === 'GET') {
       const d = await opslag.alles();
       if (gebruiker && gebruiker.rol !== 'beheer') d.apps = d.apps.filter((a) => (a.zichtbaar || []).includes('Medewerker'));
+      for (const a of d.apps) if (!a.logo && STANDAARD_LOGOS[sleutel(a.naam)]) a.logo = { id: '', url: STANDAARD_LOGOS[sleutel(a.naam)], standaard: true };
       return stuurJson(res, 200, {
         ...d,
         modus: TOKEN ? 'airtable' : 'lokaal',
