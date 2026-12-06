@@ -14,7 +14,7 @@ button{font-family:inherit}
 .streep{height:4px;background:var(--roze)}
 header{background:#fff;border-bottom:1px solid var(--lijn)}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.kop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.kop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
 .merk{display:flex;align-items:center;gap:14px}
 .merk img{height:34px;display:block}
 .merk span{font-weight:bold;color:var(--blauw);padding-left:14px;border-left:1px solid var(--lijn)}
@@ -288,7 +288,10 @@ function toonMenu(ankerKnop, items) {
   });
   ankerKnop.parentElement.appendChild(menu);
   menu.style.top = (ankerKnop.offsetTop + ankerKnop.offsetHeight + 4) + 'px';
-  menu.style.right = '0px';
+  // Rechts uitlijnen, tenzij het menu dan links van het scherm valt (smalle schermen).
+  const knop = ankerKnop.getBoundingClientRect();
+  if (knop.right - menu.offsetWidth < 8) menu.style.left = (ankerKnop.offsetLeft) + 'px';
+  else menu.style.right = '0px';
   menu.querySelector('button').focus();
 }
 
